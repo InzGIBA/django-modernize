@@ -1,0 +1,6 @@
+{% if item.status != "draft" %}published{% endif %}
+{% if a != b %}
+  nested
+  {% if b != c %}inner{% endif %}
+{% endif %}
+{% ifequal a b %}x{% endifequal %}

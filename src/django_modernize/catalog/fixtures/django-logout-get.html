@@ -1,0 +1,6 @@
+#//@ python: 3.8
+#//@ django: 4.1
+{#~ django-logout-get #}
+<a href="{% url 'logout' %}">Log out</a>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}</form>
+<a href="{% url 'login' %}">Log in</a>

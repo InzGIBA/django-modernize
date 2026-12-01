@@ -1,0 +1,1148 @@
+# Open Knowledge Catalog: Django 5.0..=6.1
+# Executable C1/C3 rule passports (bound 1-to-1 to `src/django_modernize/rules/`) and C4 (type-wall)
+# guideline passports for `guidelines list`, `explain`, and `xtask export-ruff-candidates`.
+# `since` is the minimum Django release a project must declare for the rule to apply; it equals
+# the maximum `since` of the passport's Django-axis `requires` keys (floor rules may omit `requires`).
+# `py-since` marks rules whose modern form needs a newer interpreter.
+
+[[entry]]
+id = "django-timezone-utc"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "4.1"
+summary = "Use `datetime.UTC` (Python 3.11+) or `datetime.timezone.utc` instead of `django.utils.timezone.utc`"
+message = "`django.utils.timezone.utc` was deprecated in Django 4.1 and removed in 5.0"
+requires = ["4.1::deprecated::timezone_utc_deprecated"]
+see-also = ["5.0::removed::timezone_utc_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 5.0 (`AttributeError` at import time)"
+before-example = '''
+from django.utils import timezone
+
+aware = datetime.now(tz=timezone.utc)
+'''
+after-example = '''
+from datetime import UTC
+
+aware = datetime.now(tz=UTC)
+'''
+
+
+[[entry]]
+id = "django-nulls-first-false"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "4.1"
+summary = "Drop `nulls_first=False` / `nulls_last=False` from `asc()`, `desc()` and `OrderBy()` (use `None`)"
+message = "passing `False` was deprecated in Django 4.1 and removed in 5.0; `None` keeps the backend default"
+requires = ["4.1::deprecated::nulls_first_false"]
+see-also = ["5.0::removed::nulls_first_false_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 5.0"
+before-example = '''
+qs = Book.objects.order_by(F("published").desc(nulls_last=False))
+'''
+after-example = '''
+qs = Book.objects.order_by(F("published").desc())
+'''
+
+
+[[entry]]
+id = "django-cached-property-name"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "4.1"
+summary = "Drop the `name=` argument of `django.utils.functional.cached_property`"
+message = "the `name` argument was deprecated in Django 4.1 and removed in 5.0 (the function `__name__` is used)"
+requires = ["4.1::deprecated::cached_property_name"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 5.0 (`TypeError`)"
+before-example = '''
+class Report:
+    @cached_property(name="summary")
+    def summary(self): ...
+'''
+after-example = '''
+class Report:
+    @cached_property
+    def summary(self): ...
+'''
+
+
+[[entry]]
+id = "django-logout-get"
+class = "c3"
+impact = "medium"
+track = "template"
+since = "4.1"
+summary = "Log out with a POST form instead of a `{% url 'logout' %}` link"
+message = "logging out via GET was deprecated in Django 4.1 and removed in 5.0 (`LogoutView` answers GET with 405)"
+requires = ["4.1::deprecated::logout_via_get"]
+see-also = ["5.0::removed::logout_get_removed"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "replace every link / `GET` call to the logout route with a POST form carrying `{% csrf_token %}`"
+verified-by = "reading"
+behavior = "none"
+semver = "none"
+keep-when = "the template belongs to an API client that never performs logouts"
+before-example = '''
+<a href="{% url 'logout' %}">{% translate "Log out" %}</a>
+'''
+after-example = '''
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}
+  <button type="submit">{% translate "Log out" %}</button>
+</form>
+'''
+
+
+[[entry]]
+id = "django-index-together"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "4.2"
+summary = "Move `Meta.index_together` into `Meta.indexes = [Index(fields=[...])]`"
+message = "`Meta.index_together` was deprecated in Django 4.2 and removed in 5.1"
+requires = ["4.2::deprecated::index_together_deprecated"]
+see-also = ["5.1::removed::index_together_removed"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "run `makemigrations` (it generates `RenameIndex` operations); merge into an existing `Meta.indexes` by hand"
+verified-by = "reading"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 4.2, or the index definitions need expressions `Index()` cannot express"
+before-example = '''
+class Meta:
+    index_together = [["owner", "status"], ["created_at"]]
+'''
+after-example = '''
+class Meta:
+    indexes = [models.Index(fields=["owner", "status"]), models.Index(fields=["created_at"])]
+'''
+
+
+[[entry]]
+id = "django-ci-text-fields"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "4.2"
+summary = "Replace `CICharField` / `CIEmailField` / `CITextField` and the `CIText` mixin with `db_collation=`"
+message = "the `django.contrib.postgres.fields.CI*` fields were deprecated in Django 4.2 and removed in 5.1"
+requires = ["4.2::deprecated::citext_deprecated"]
+see-also = ["5.1::removed::citext_removed"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "create the case-insensitive, non-deterministic collation first (`CREATE COLLATION case_insensitive (provider = icu, locale = 'und-u-ks-level2', deterministic = false)`) and run `makemigrations`"
+verified-by = "reading"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 4.2, or the field appears in a historical migration"
+before-example = '''
+from django.contrib.postgres.fields import CICharField, CIText
+
+class Person(CIText, Model):
+    name = CICharField(max_length=100)
+'''
+after-example = '''
+class Person(Model):
+    name = models.CharField(max_length=100, db_collation="case_insensitive")
+'''
+
+
+[[entry]]
+id = "django-assert-names"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "4.2"
+summary = "Use `assertFormSetError()` / `assertQuerySetEqual()` (capitalised) instead of the removed spellings"
+message = "`assertFormsetError()` and `assertQuerysetEqual()` were deprecated in Django 4.2 and removed in 5.1"
+requires = ["4.2::deprecated::assert_names_deprecated"]
+see-also = ["5.1::removed::assert_names_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 5.1 (`AttributeError`)"
+before-example = '''
+self.assertFormsetError(response, "formset", 0, "name", "Required")
+self.assertQuerysetEqual(qs, ["a", "b"])
+'''
+after-example = '''
+self.assertFormSetError(response, "formset", 0, "name", "Required")
+self.assertQuerySetEqual(qs, ["a", "b"])
+'''
+
+
+[[entry]]
+id = "django-make-random-password"
+class = "c3"
+impact = "low"
+track = "ast"
+since = "4.2"
+summary = "Use `django.utils.crypto.get_random_string()` or `secrets` instead of `BaseUserManager.make_random_password()`"
+message = "`make_random_password()` was deprecated in Django 4.2 and removed in 5.1"
+requires = ["4.2::deprecated::make_random_password_deprecated"]
+see-also = ["5.1::removed::make_random_password_removed"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 5.1 (`AttributeError`)"
+before-example = '''
+password = User.objects.make_random_password(length=12)
+'''
+after-example = '''
+from django.utils.crypto import get_random_string
+
+password = get_random_string(length=12)
+'''
+
+
+[[entry]]
+id = "django-positional-signer"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "4.2"
+summary = "Pass `Signer` / `TimestampSigner` arguments by keyword (`Signer(key=\"...\")`)"
+message = "positional arguments were deprecated in Django 4.2 and removed in 5.1"
+requires = ["4.2::deprecated::signer_positional_deprecated"]
+see-also = ["5.1::removed::signer_positional_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 5.1 (`TypeError`)"
+before-example = '''
+signer = TimestampSigner(SECRET_KEY, ":", "salt")
+'''
+after-example = '''
+signer = TimestampSigner(key=SECRET_KEY, sep=":", salt="salt")
+'''
+
+
+[[entry]]
+id = "django-get-storage-class"
+class = "c3"
+impact = "low"
+track = "ast"
+since = "4.2"
+summary = "Use `django.core.files.storage.storages[alias]` instead of `get_storage_class()`"
+message = "`get_storage_class()` was deprecated in Django 4.2 (with `DEFAULT_FILE_STORAGE`) and removed in 5.1"
+requires = ["4.2::deprecated::storage_settings_deprecated"]
+see-also = ["5.1::removed::storage_settings_removed"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 5.1 (`ImportError`)"
+before-example = '''
+from django.core.files.storage import get_storage_class
+
+storage = get_storage_class(SETTINGS["DEFAULT_FILE_STORAGE"])()
+'''
+after-example = '''
+from django.core.files.storage import storages
+
+storage = storages["default"]
+'''
+
+
+[[entry]]
+id = "django-length-is"
+class = "c3"
+impact = "low"
+track = "template"
+since = "4.2"
+summary = "Use `{% if value|length == 4 %}` instead of the removed `length_is` filter"
+message = "the `length_is` filter was deprecated in Django 4.2 and removed in 5.1"
+requires = ["4.2::deprecated::length_is_deprecated"]
+see-also = ["5.1::removed::length_is_removed"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 5.1 (`TemplateSyntaxError` at render time)"
+before-example = '''
+{% if code|length_is:"4" %}pin{% endif %}
+'''
+after-example = '''
+{% if code|length == 4 %}pin{% endif %}
+'''
+
+
+[[entry]]
+id = "django-format-html-no-args"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "5.0"
+summary = "Use `mark_safe(html)` instead of `format_html(html)` when there are no arguments"
+message = "`format_html()` without args or kwargs was deprecated in Django 5.0 and removed in 6.0"
+requires = ["5.0::deprecated::format_html_args"]
+see-also = ["6.0::removed::format_html_args_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the string is about to gain placeholders (keep `format_html()` and pass the arguments)"
+before-example = '''
+badge = format_html("<span class='badge'>new</span>")
+'''
+after-example = '''
+from django.utils.safestring import mark_safe
+
+badge = mark_safe("<span class='badge'>new</span>")
+'''
+
+
+[[entry]]
+id = "django-check-constraint-kwargs"
+class = "c1"
+impact = "medium"
+track = "ast"
+since = "5.1"
+summary = "Use `CheckConstraint(condition=..., name=...)`: the `check=` keyword and positional arguments were removed"
+message = "`check=` was renamed to `condition=` in Django 5.1 (removed in 6.0); positional constraint arguments were removed in 6.0"
+requires = ["5.1::deprecated::check_constraint_check_kwarg"]
+see-also = ["6.0::removed::check_constraint_check_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 5.1 with the `check=` spelling in historical migrations (only the models change)"
+before-example = '''
+constraints = [models.CheckConstraint(check=models.Q(age__gte=18), name="adult")]
+'''
+after-example = '''
+constraints = [models.CheckConstraint(condition=models.Q(age__gte=18), name="adult")]
+'''
+
+
+[[entry]]
+id = "django-save-positional-args"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "5.1"
+summary = "Call `save()` with keyword arguments and make `save()` overrides keyword-only (`def save(self, *, ...)`)"
+message = "positional arguments to `Model.save()` / `Model.asave()` were deprecated in Django 5.1 and removed in 6.0"
+requires = ["5.1::deprecated::save_positional_deprecated"]
+see-also = ["6.0::removed::save_positional_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 6.0 (`TypeError`)"
+before-example = '''
+class Article(Model):
+    def save(self, force_insert=False, force_update=False, using=None, update_fields=None):
+        ...
+        super().save(force_insert, force_update, using, update_fields)
+'''
+after-example = '''
+class Article(Model):
+    def save(self, *, force_insert=False, force_update=False, using=None, update_fields=None):
+        ...
+        super().save(force_insert=force_insert, force_update=force_update, using=using, update_fields=update_fields)
+'''
+
+
+[[entry]]
+id = "django-log-deletion"
+class = "c3"
+impact = "low"
+track = "ast"
+since = "5.1"
+summary = "Override `ModelAdmin.log_deletions(self, request, queryset)` instead of `log_deletion()`"
+message = "`ModelAdmin.log_deletion()` and `LogEntryManager.log_action()` were deprecated in Django 5.1 and removed in 6.0"
+requires = ["5.1::deprecated::log_deletion_deprecated"]
+see-also = ["6.0::removed::log_deletion_removed"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "the signature changed: the override receives the whole `queryset`, loop over it"
+verified-by = "reading"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 6.0 (the method is simply never called)"
+before-example = '''
+class ArticleAdmin(admin.ModelAdmin):
+    def log_deletion(self, request, obj, object_id):
+        logger.info("deleted %s", obj)
+'''
+after-example = '''
+class ArticleAdmin(admin.ModelAdmin):
+    def log_deletions(self, request, queryset):
+        for obj in queryset:
+            logger.info("deleted %s", obj)
+'''
+
+
+[[entry]]
+id = "django-finders-find-all"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "5.2"
+summary = "Use `finders.find(path, find_all=True)` instead of `all=True`"
+message = "the `all` keyword was renamed to `find_all` in Django 5.2 and removed in 6.1"
+requires = ["5.2::deprecated::finders_find_all_deprecated"]
+see-also = ["6.1::removed::finders_find_all_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 6.1 (`TypeError`)"
+before-example = '''
+matches = finders.find("css/*.css", all=True)
+'''
+after-example = '''
+matches = finders.find("css/*.css", find_all=True)
+'''
+
+
+[[entry]]
+id = "django-postgres-aggregate-ordering"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "5.2"
+summary = "Use `order_by=` instead of `ordering=` on `ArrayAgg`, `JSONBAgg` and `StringAgg`"
+message = "the `ordering` keyword was renamed to `order_by` in Django 5.2 and removed in 6.1"
+requires = ["5.2::deprecated::aggregate_ordering_deprecated"]
+see-also = ["6.1::removed::aggregate_ordering_removed", "6.0::feature::aggregate_order_by"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 6.1 (`TypeError`)"
+before-example = '''
+ArrayAgg("tags", ordering="name")
+'''
+after-example = '''
+ArrayAgg("tags", order_by="name")
+'''
+
+
+[[entry]]
+id = "django-mail-positional-args"
+class = "c1"
+impact = "medium"
+track = "ast"
+since = "6.0"
+summary = "Pass `fail_silently` and the later mail arguments by keyword (`send_mail(subject, message, from_email, to, fail_silently=False)`)"
+message = "`fail_silently` and every later argument of the mail helpers are keyword-only since Django 6.0; `EmailMessage` accepts only four positional arguments"
+requires = ["6.0::deprecated::mail_positional_deprecated"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django 2028 (`TypeError`)"
+before-example = '''
+send_mail(subject, message, from_email, recipients, True)
+EmailMessage(subject, body, from_email, to, bcc)
+'''
+after-example = '''
+send_mail(subject, message, from_email, recipients, fail_silently=True)
+EmailMessage(subject, body, from_email, to, bcc=bcc)
+'''
+
+
+[[entry]]
+id = "django-db-default"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "5.0"
+summary = "Let the database compute defaults with `Field(db_default=Now())` / `db_default=Value(\"...\")`"
+message = "Django 5.0 added database-computed defaults; `db_default` and `default` may be combined with `GeneratedField`"
+requires = ["5.0::feature::db_default"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the default must be computed in Python (random tokens, request-dependent values)"
+before-example = '''
+created_at = models.DateTimeField(default=timezone.now)
+'''
+after-example = '''
+created_at = models.DateTimeField(db_default=models.functions.Now())
+'''
+
+
+[[entry]]
+id = "django-generated-field"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "5.0"
+summary = "Use `GeneratedField(expression=F(\"price\") * F(\"qty\"), output_field=DecimalField(), db_persist=True)` for computed columns"
+message = "Django 5.0 added database generated columns (`db_persist=False` for virtual columns on PostgreSQL 18+)"
+requires = ["5.0::feature::generated_field"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the expression must stay in Python only, or the backend does not support generated columns"
+before-example = '''
+total = models.DecimalField(max_digits=10, decimal_places=2)  # set in save()
+'''
+after-example = '''
+total = models.GeneratedField(expression=F("price") * F("qty"), output_field=models.DecimalField(max_digits=10, decimal_places=2), db_persist=True)
+'''
+
+
+[[entry]]
+id = "django-field-group"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "5.0"
+summary = "Render form fields with `{{ field.as_field_group }}` (the `django/forms/field.html` template) instead of hand-written label / error markup"
+message = "Django 5.0 introduced field groups: label, widget, help text and errors in one template, with `aria-describedby` wiring"
+requires = ["5.0::feature::field_group"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project uses a bespoke form template library (Crispy Forms) that already renders groups"
+before-example = '''
+<div class="field">
+  {{ form.name.label_tag }}
+  {{ form.name }}
+  {{ form.name.errors }}
+</div>
+'''
+after-example = '''
+{{ form.name.as_field_group }}
+'''
+
+
+[[entry]]
+id = "django-admin-facets"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "5.0"
+summary = "Enable admin facet filters with `ModelAdmin.show_facets = AdminSite.SHOW_ALL`"
+message = "Django 5.0 shows facet counts on list filters; the default renders counts for the applied filters only"
+requires = ["5.0::feature::admin_facets"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the count queries are too expensive for the table size"
+before-example = '''
+class BookAdmin(admin.ModelAdmin):
+    list_filter = ["status", "author"]
+'''
+after-example = '''
+class BookAdmin(admin.ModelAdmin):
+    list_filter = ["status", "author"]
+    show_facets = admin.AdminSite.SHOW_ALL
+'''
+
+
+[[entry]]
+id = "django-choices-mappings"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "5.0"
+summary = "Pass enumeration types / mappings / callables directly to `Field(choices=...)` and `ChoiceField(choices=...)` without `.choices`"
+message = "Django 5.0 accepts `TextChoices` classes, dicts and callables directly"
+requires = ["5.0::feature::choices_mappings"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the same `choices` value is consumed by code that needs a concrete list"
+before-example = '''
+status = models.CharField(max_length=1, choices=Status.choices)
+source = forms.ChoiceField(choices=lambda: SOURCES)
+'''
+after-example = '''
+status = models.CharField(max_length=1, choices=Status)
+source = forms.ChoiceField(choices=lambda: SOURCES)
+'''
+
+
+[[entry]]
+id = "django-async-auth"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "5.0"
+summary = "Use the async auth API (`aauthenticate()`, `aget_user()`, `alogin()`, `alogout()`, `request.auser()`) in async views"
+message = "Django 5.0 added async twins for `authenticate()`, `login()`, `logout()`, `get_user()` and the `request.user` property; 5.2 added manager / backend async methods"
+requires = ["5.0::feature::async_auth"]
+see-also = ["5.2::feature::async_auth_managers"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the auth backend has no async implementation (it runs through `sync_to_async`)"
+before-example = '''
+user = await sync_to_async(authenticate)(request, username=u, password=p)
+await sync_to_async(login)(request, user)
+'''
+after-example = '''
+user = await aauthenticate(request, username=u, password=p)
+await alogin(request, user)
+'''
+
+
+[[entry]]
+id = "django-login-required-middleware"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "5.1"
+summary = "Protect a whole project with `LoginRequiredMiddleware` and opt public views out with `@login_not_required`"
+message = "Django 5.1 added project-wide login enforcement; `LoginRequiredMixin` / `login_required` become unnecessary except for `login_url` overrides"
+requires = ["5.1::feature::login_required_middleware"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "most views are public (per-view `@login_required` is the better fit)"
+before-example = '''
+MIDDLEWARE = [..., "django.contrib.auth.middleware.AuthenticationMiddleware", ...]
+
+@login_required
+def dashboard(request): ...
+'''
+after-example = '''
+MIDDLEWARE = [..., "django.contrib.auth.middleware.AuthenticationMiddleware", "django.contrib.auth.middleware.LoginRequiredMiddleware", ...]
+
+@login_not_required
+def landing(request): ...
+'''
+
+
+[[entry]]
+id = "django-querystring-tag"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "5.1"
+summary = "Build pagination / filter links with `{% querystring page=page.next_page_number %}`"
+message = "Django 5.1 added the `querystring` tag (keeps the other parameters, encodes values; always prefixes `?` since 6.0)"
+requires = ["5.1::feature::querystring_tag"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the link must drop the current query parameters entirely"
+before-example = '''
+<a href="?page={{ page.next_page_number }}&{{ request.GET.urlencode }}">next</a>
+'''
+after-example = '''
+<a href="{% querystring page=page.next_page_number %}">next</a>
+'''
+
+
+[[entry]]
+id = "django-postgres-pools"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "5.1"
+summary = "Enable PostgreSQL connection pooling with `\"OPTIONS\": {\"pool\": {...}}` (psycopg 3 `ConnectionPool`)"
+message = "Django 5.1 added built-in pooling for psycopg 3 (`\"pool\": True` for defaults)"
+requires = ["5.1::feature::postgres_pools"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the deployment uses PgBouncer or another external pooler"
+before-example = '''
+DATABASES = {"default": {"ENGINE": "django.db.backends.postgresql", "OPTIONS": {}}}
+'''
+after-example = '''
+DATABASES = {"default": {"ENGINE": "django.db.backends.postgresql", "OPTIONS": {"pool": {"min_size": 2, "max_size": 4, "timeout": 10}}}}
+'''
+
+
+[[entry]]
+id = "django-query-params"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "5.1"
+summary = "Pass `query_params={...}` to the test client / `RequestFactory` instead of building the query string by hand"
+message = "Django 5.1 added `query_params=` to `Client`, `AsyncClient`, `RequestFactory` and `AsyncRequestFactory`"
+requires = ["5.1::feature::query_params"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the test needs a hand-crafted (malformed) query string"
+before-example = '''
+self.client.get("/search/?q=django&page=2")
+'''
+after-example = '''
+self.client.get("/search/", query_params={"q": "django", "page": 2})
+'''
+
+
+[[entry]]
+id = "django-async-sessions"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "5.1"
+summary = "Use the async session API (`aget()`, `akeys()`, `acycle_key()`, ...) in async views"
+message = "Django 5.1 added async twins for every `SessionBase` method"
+requires = ["5.1::feature::async_sessions"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the code path is synchronous"
+before-example = '''
+theme = await sync_to_async(request.session.get)("theme")
+'''
+after-example = '''
+theme = await request.session.aget("theme")
+'''
+
+
+[[entry]]
+id = "django-composite-primary-key"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "5.2"
+summary = "Model composite keys with `pk = models.CompositePrimaryKey(\"version\", \"name\")` instead of a surrogate `unique_together` + `id`"
+message = "Django 5.2 added `CompositePrimaryKey`; `raw()` and subquery lookups support it since 6.0"
+requires = ["5.2::feature::composite_primary_key"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 5.2, or third-party packages (admin inlines, DRF) assume a single-column primary key"
+before-example = '''
+class Release(Model):
+    version = models.CharField(max_length=20)
+    name = models.CharField(max_length=100)
+
+    class Meta:
+        unique_together = [("version", "name")]
+'''
+after-example = '''
+class Release(Model):
+    version = models.CharField(max_length=20)
+    name = models.CharField(max_length=100)
+    pk = models.CompositePrimaryKey("version", "name")
+'''
+
+
+[[entry]]
+id = "django-reverse-query"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "5.2"
+summary = "Build URLs with `reverse(\"view\", query={\"page\": 2}, fragment=\"reviews\")` instead of string concatenation"
+message = "Django 5.2 added `query=` / `fragment=` to `reverse()` and `reverse_lazy()`"
+requires = ["5.2::feature::reverse_query_fragment"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the query string needs custom encoding"
+before-example = '''
+url = f"{reverse('search')}?{urlencode({'q': 'django'})}#results"
+'''
+after-example = '''
+url = reverse("search", query={"q": "django"}, fragment="results")
+'''
+
+
+[[entry]]
+id = "django-csp"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "6.0"
+summary = "Enable Content Security Policy with `ContentSecurityPolicyMiddleware`, `SECURE_CSP` and the `csp()` context processor (nonces via `CSP.NONCE`)"
+message = "Django 6.0 added native CSP support; `SECURE_CSP_REPORT_ONLY` rolls it out without enforcement"
+requires = ["6.0::feature::csp"]
+see-also = ["6.1::feature::csp_nonce_tag"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the deployment already sets CSP headers at the proxy, or third-party scripts cannot be nonce- or hash-allowlisted"
+before-example = '''
+MIDDLEWARE = [..., "django.middleware.security.SecurityMiddleware", ...]
+<script src="{% static 'app.js' %}"></script>
+'''
+after-example = '''
+MIDDLEWARE = [..., "django.middleware.csp.ContentSecurityPolicyMiddleware", ...]
+SECURE_CSP = {"script-src": [CSP.SELF, CSP.NONCE]}
+"OPTIONS": {"context_processors": [..., "django.template.context_processors.csp"]}
+<script src="{% static 'app.js' %}" nonce="{{ csp_nonce }}"></script>
+'''
+
+
+[[entry]]
+id = "django-template-partials"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "6.0"
+summary = "Define reusable template fragments with `{% partialdef name %}` / `{% partial name %}` (and `template.html#partial` includes) instead of `{% include %}` + context plumbing"
+message = "Django 6.0 added template partials; a partial keeps access to the including template's context"
+requires = ["6.0::feature::template_partials"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 6.0, or the fragment is shared across templates with its own context (`{% include %}` stays right)"
+before-example = '''
+{% include "_item_row.html" with item=item %}
+'''
+after-example = '''
+{% partialdef item_row %}
+  <tr><td>{{ item.name }}</td></tr>
+{% endpartialdef %}
+{% partial item_row %}
+'''
+
+
+[[entry]]
+id = "django-background-tasks"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "6.0"
+summary = "Run background work with the `@task` decorator (`django.tasks`) and `.enqueue()` instead of ad-hoc threads or `on_commit` callbacks"
+message = "Django 6.0 added a task API with the `TASKS` setting; the two built-in backends are for development / tests, production needs an external worker backend"
+requires = ["6.0::feature::background_tasks"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "no worker backend is deployed yet (the `ImmediateBackend` would run tasks inline in production)"
+before-example = '''
+transaction.on_commit(lambda: send_receipt_email(order))
+'''
+after-example = '''
+from django.tasks import task
+
+@task
+def send_receipt_email(order_id): ...
+
+send_receipt_email.enqueue(order.id)
+'''
+
+
+[[entry]]
+id = "django-aggregate-order-by"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "6.0"
+summary = "Order aggregate inputs with `Aggregate(order_by=...)` and use the database-agnostic `django.db.models.StringAgg`"
+message = "Django 6.0 moved `StringAgg` to the core and generalised `OrderableAggMixin` into `Aggregate.order_by` / `allow_order_by`"
+requires = ["6.0::feature::aggregate_order_by"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 6.0"
+before-example = '''
+from django.contrib.postgres.aggregates import StringAgg
+
+StringAgg("name", delimiter=", ", ordering="name")
+'''
+after-example = '''
+from django.db.models import StringAgg
+
+StringAgg("name", delimiter=", ", order_by="name")
+'''
+
+
+[[entry]]
+id = "django-async-paginator"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "6.0"
+summary = "Paginate async views with `AsyncPaginator` / `AsyncPage` (`await paginator.aget_page(request)`)"
+message = "Django 6.0 added `AsyncPaginator` with `acount()` and lazy async page accessors"
+requires = ["6.0::feature::async_paginator"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the view is synchronous (use `Paginator`)"
+before-example = '''
+page = await sync_to_async(Paginator(qs, 20).get_page)(request)
+'''
+after-example = '''
+page = await AsyncPaginator(qs, 20).aget_page(request)
+'''
+
+
+[[entry]]
+id = "django-forloop-length"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "6.0"
+summary = "Use `forloop.length` inside `{% for %}` for progress / divider markup"
+message = "Django 6.0 added `forloop.length` (no more `{% with total=items|length %}`)"
+requires = ["6.0::feature::forloop_length"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 6.0"
+before-example = '''
+{% with total=items|length %}
+  {{ forloop.counter }}/{{ total }}
+{% endwith %}
+'''
+after-example = '''
+{{ forloop.counter }}/{{ forloop.length }}
+'''
+
+
+[[entry]]
+id = "django-mailers"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "6.1"
+summary = "Configure email with the `MAILERS` setting (aliases with `BACKEND` / `OPTIONS`) and pass `using=\"alias\"` instead of `EMAIL_*` settings + `connection=`"
+message = "Django 6.1 added `MAILERS`; the `EMAIL_*` settings, `mail.get_connection()` and the `connection=` / `fail_silently=` arguments are deprecated for Django 2028"
+requires = ["6.1::feature::mailers"]
+see-also = ["6.1::deprecated::email_settings_deprecated"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 6.1"
+before-example = '''
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = "smtp.example.com"
+
+send_mail(subject, body, from_email, to, connection=connection)
+'''
+after-example = '''
+MAILERS = {
+    "default": {"BACKEND": "django.core.mail.backends.smtp.EmailBackend", "OPTIONS": {"host": "smtp.example.com"}},
+    "alerts": {"BACKEND": "django.core.mail.backends.console.EmailBackend"},
+}
+
+send_mail(subject, body, from_email, to, using="alerts")
+'''
+
+
+[[entry]]
+id = "django-fetch-modes"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "6.1"
+summary = "Silence N+1 with field fetch modes: `Book.objects.fetch_mode(models.FETCH_PEERS)` (or `models.FETCH_RAISE` while migrating)"
+message = "Django 6.1 added `FETCH_ONE` (default), `FETCH_PEERS`, `FETCH_RAISE` and `QuerySet.fetch_mode()`; accessing a deferred field under `FETCH_RAISE` raises `FieldFetchBlocked`"
+requires = ["6.1::feature::fetch_modes"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 6.1, or the queryset relies on deliberate per-field lazy loading"
+before-example = '''
+for book in Book.objects.only("title"):  # N+1: author is fetched per book
+    print(book.author.name)
+'''
+after-example = '''
+for book in Book.objects.only("title").fetch_mode(models.FETCH_PEERS):
+    print(book.author.name)  # two queries
+'''
+
+
+[[entry]]
+id = "django-db-level-delete"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "6.1"
+summary = "Delegate cascade / set-null behaviour to the database with `ForeignKey(on_delete=models.DB_CASCADE | models.DB_SET_NULL | models.DB_SET_DEFAULT)`"
+message = "Django 6.1 added database-level delete options; `DB_CASCADE` skips `pre_delete` / `post_delete` signals and the collector"
+requires = ["6.1::feature::db_level_delete"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the model relies on Django's signal-based cascade or on Python-side validation of deletes"
+before-example = '''
+author = models.ForeignKey(Author, on_delete=models.CASCADE)
+'''
+after-example = '''
+author = models.ForeignKey(Author, on_delete=models.DB_CASCADE)
+'''
+
+
+[[entry]]
+id = "django-json-null"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "6.1"
+summary = "Query for a top-level JSON `null` with `models.JSONNull` instead of `None`"
+message = "Django 6.1 added `JSONNull`; passing `None` as a JSON scalar null is deprecated (it will mean SQL `IS NULL`)"
+requires = ["6.1::feature::json_null"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 6.1"
+before-example = '''
+Event.objects.filter(data=None)
+'''
+after-example = '''
+Event.objects.filter(data=models.JSONNull())
+'''
+
+
+[[entry]]
+id = "django-select-related-no-args"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "6.1"
+summary = "Pass explicit fields to `select_related()` (or use `fetch_mode(models.FETCH_PEERS)`)"
+message = "`select_related()` with no arguments is deprecated since Django 6.1"
+requires = ["6.1::deprecated::select_related_no_args"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 6.1"
+before-example = '''
+qs = Book.objects.select_related().all()
+'''
+after-example = '''
+qs = Book.objects.select_related("author", "publisher").all()
+'''
+
+
+[[entry]]
+id = "django-values-list-flat"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "6.1"
+summary = "Name the field in `values_list(flat=True)`: `values_list(\"pk\", flat=True)`"
+message = "`values_list(flat=True)` without a field name is deprecated since Django 6.1"
+requires = ["6.1::deprecated::values_list_flat"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 6.1"
+before-example = '''
+ids = Book.objects.values_list(flat=True)
+'''
+after-example = '''
+ids = Book.objects.values_list("pk", flat=True)
+'''
+
+
+[[entry]]
+id = "django-csp-nonce-tag"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "6.1"
+summary = "Add nonce attributes with `{% csp_nonce_attr \"script\" %}` and keep the `csp()` context processor enabled (check `security.W027`)"
+message = "Django 6.1 added the `csp_nonce_attr` tag and nonces on `<script>` / `<style>` / `<link>` in the admin and built-in templates"
+requires = ["6.1::feature::csp_nonce_tag"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "CSP is not enabled"
+before-example = '''
+<script src="{% static 'app.js' %}" nonce="{{ csp_nonce }}"></script>
+'''
+after-example = '''
+<script src="{% static 'app.js' %}" {% csp_nonce_attr "script" %}></script>
+'''
+

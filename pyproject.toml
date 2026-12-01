@@ -1,0 +1,76 @@
+[project]
+name = "django-modernize"
+version = "0.1.0"
+description = "Modernize Django projects with version-accurate idioms across Django 3.2 – 6.1 (async ORM, STORAGES, lifespan-time removals, settings, templates): open knowledge catalog, AI-agent skill, and fast read-only AST/template scanner with transactional --fix."
+readme = "README.md"
+license = { file = "LICENSE-MIT" }
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+authors = [{ name = "inzgiba" }]
+requires-python = ">=3.11"
+dependencies = ["python-modernize>=0.1.0,<0.2"]
+keywords = ["django", "modernize", "templates", "linter", "static-analysis", "codemod", "skill", "agent"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Code Generators",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/inzgiba/django-modernize"
+Repository = "https://github.com/inzgiba/django-modernize"
+Issues = "https://github.com/inzgiba/django-modernize/issues"
+Changelog = "https://github.com/inzgiba/django-modernize/blob/main/CHANGELOG.md"
+
+[project.scripts]
+django-modernize = "django_modernize.cli:main"
+
+# The engine lives in `python-modernize` (zero runtime dependencies); this package adds the
+# Django catalog, detectors (AST + template tracks), skill, and plugin manifests.
+
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/django_modernize"]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.9", "xtask"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+# Local development: the sibling checkout provides the engine. Release builds resolve the
+# normal PyPI dependency declared above.
+[tool.uv.sources]
+python-modernize = { path = "../python-modernize", editable = true }
+xtask = { path = "../python-modernize/xtask", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["src/django_modernize/catalog/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF"]
+ignore = ["E501", "SIM108"]
+allowed-confusables = ["–", "—"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011", "SIM117"]

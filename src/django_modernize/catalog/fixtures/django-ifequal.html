@@ -1,0 +1,13 @@
+#//@ python: 3.8
+#//@ django: 4.0
+<h1>Comments</h1>
+{#~ django-ifequal #}
+{% ifequal user.id comment.user_id %}
+  <b>author</b>
+{% endifequal %}
+{#~ django-ifequal #}
+{% ifequal item.status "draft" %}
+  draft
+{% endifequal %}
+{% ifnotequal a b %}x{% endifnotequal %}
+{% if user.pk == comment.pk %}y{% endif %}

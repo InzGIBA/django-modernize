@@ -1,0 +1,11 @@
+#//@ python: 3.8
+#//@ django: 4.0
+{#~ django-ifnotequal #}
+{% ifnotequal item.status "draft" %}published{% endifnotequal %}
+{#~ django-ifnotequal #}
+{% ifnotequal a b %}
+  nested
+  {#~ django-ifnotequal #}
+  {% ifnotequal b c %}inner{% endifnotequal %}
+{% endifnotequal %}
+{% ifequal a b %}x{% endifequal %}

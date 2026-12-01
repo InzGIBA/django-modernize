@@ -1,0 +1,48 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "django-modernize",
+  "version": "0.1.0",
+  "description": "Consult the version-accurate Django 3.2–6.1 modernization catalog (74 curated entries: removed settings / imports / template tags, async ORM, STORAGES, CSP, tasks, MAILERS, plus pyproject.toml and text rules) via progressive disclosure and verify changed lines in milliseconds with django-modernize --diff.",
+  "author": {
+    "name": "inzgiba",
+    "url": "https://github.com/inzgiba"
+  },
+  "homepage": "https://github.com/inzgiba/django-modernize",
+  "repository": "https://github.com/inzgiba/django-modernize",
+  "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "django",
+    "templates",
+    "modernize",
+    "linter",
+    "static-analysis",
+    "codemod",
+    "skill",
+    "agent"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "django-modernize",
+        "shortDescription": "Modernize Django 3.2–6.1 projects",
+        "longDescription": "Progressive-disclosure Django modernization skill backed by the django-modernize CLI and embedded catalog (74 curated entries derived from 149 upstream Django 3.2–6.1 release-inventory records).\n\nStep 1 loads the compact project-scoped index (`django-modernize guidelines list --impact high --format compact`) respecting the project's declared Django range and Python floor.\n\nStep 2 pulls full before/after examples, behavioral edge cases, and docs links only for relevant rule IDs in one batched call (`django-modernize explain <id>...`), covering AST-detectable Python rules (`C1`/`C3`: removed settings, imports, fields, signatures), template rules (`{% ifequal %}`, `length_is`, `{% load staticfiles %}`), and 43 guideline-only idioms (`C4`: async ORM, STORAGES, CSP, tasks, MAILERS).\n\nStep 3 verifies changed lines after editing with the fast read-only scanner (`django-modernize --diff --format compact`, opt-in transactional `--fix --verify`).",
+        "developerName": "inzgiba",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Load version-accurate Django 3.2–6.1 modernization guidelines",
+          "Explain Django Python, template, and settings idioms with edge cases",
+          "Verify Django diffs (sources and templates) in milliseconds without installing the project",
+          "Migrate removed Django APIs with transactional fixes"
+        ],
+        "websiteURL": "https://github.com/inzgiba/django-modernize",
+        "supportURL": "https://github.com/inzgiba/django-modernize/issues",
+        "termsOfServiceURL": "https://github.com/inzgiba/django-modernize/blob/main/LICENSE-MIT",
+        "defaultPrompt": [
+          "Load Django modernization guidelines for this project's declared Django range",
+          "Migrate this Django 4.2 project's removed settings, imports, and template tags",
+          "Modernize changed Django files and templates in this branch and verify with django-modernize --diff"
+        ]
+      }
+    }
+  }
+}

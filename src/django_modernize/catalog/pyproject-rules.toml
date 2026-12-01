@@ -1,0 +1,50 @@
+# Structural `pyproject.toml` rules for Django projects.
+# Applicability is capped at `MaybeIncorrect` unless the detector proves the replacement exact.
+
+[[rule]]
+id = "pyproject-django-python-floor"
+requires = ["3.2::note::python_support_matrix"]
+since = "3.2"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+summary = "Keep `requires-python` at or above the Python floor of the declared `Django>=X.Y` range (3.2: 3.6, 4.0: 3.8, 5.0: 3.10, 6.0: 3.12)"
+explanation = "Django 4.0 needs Python 3.8, 5.0 needs 3.10 and 6.0 needs 3.12. A `requires-python` below the floor of the lowest allowed Django release lets the project install on an interpreter Django cannot run on."
+keep-when = "the lower `requires-python` is intentional because the Django range is narrowed per environment with environment markers"
+check-message = "verify dropping the older interpreters is acceptable for this project"
+verified-by = "reading"
+detector = "django_python_floor"
+
+[[rule]]
+id = "pyproject-django-python-ceiling"
+requires = ["3.2::note::python_support_matrix"]
+since = "3.2"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+summary = "A `Django<Y` cap must still support the project's minimum Python (`Django<5` stops at Python 3.12)"
+explanation = "Capping Django (`Django<5`) while requiring Python 3.13+ excludes every release that supports the interpreter: Django 4.2 supports Python up to 3.12, 5.1 up to 3.13, 5.2 up to 3.14, 6.1 up to 3.15."
+keep-when = "the cap is a temporary pin while a migration to the next Django release is in progress and the Python floor is raised together with it"
+check-message = "raise or drop the `Django<` cap (or lower `requires-python`)"
+verified-by = "reading"
+detector = "django_python_ceiling"
+
+[[rule]]
+id = "pyproject-django-lower-bound"
+requires = ["3.2::note::python_support_matrix"]
+since = "3.2"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+summary = "Declare `Django>=X.Y` with a lower bound so the supported range is explicit"
+explanation = "Without a lower bound the Django version a project supports is unknown: the scanner cannot gate version-dependent rules and pip may resolve an ancient release."
+keep-when = "the requirement lives in a library that genuinely supports every Django release it declares in classifiers"
+check-message = "pick the oldest Django release the project still supports"
+verified-by = "reading"
+detector = "django_lower_bound"

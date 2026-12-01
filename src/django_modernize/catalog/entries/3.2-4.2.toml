@@ -1,0 +1,812 @@
+# Open Knowledge Catalog: Django 3.2..=4.2
+# Executable C1/C3 rule passports (bound 1-to-1 to `src/django_modernize/rules/`) and C4 (type-wall)
+# guideline passports for `guidelines list`, `explain`, and `xtask export-ruff-candidates`.
+# `since` is the minimum Django release a project must declare for the rule to apply; it equals
+# the maximum `since` of the passport's Django-axis `requires` keys (floor rules may omit `requires`).
+# `py-since` marks rules whose modern form needs a newer interpreter.
+
+[[entry]]
+id = "django-load-staticfiles"
+class = "c1"
+impact = "medium"
+track = "template"
+since = "3.2"
+summary = "Load `{% load static %}`: the `staticfiles` template library was removed in Django 3.1"
+message = "the `staticfiles` template library was removed in Django 3.1: use `{% load static %}`"
+requires = ["3.2::removed::staticfiles_templatetag_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 3.1 (no longer supported by any release)"
+before-example = '''
+{% load staticfiles %}
+<link rel="stylesheet" href="{% static 'css/main.css' %}">
+'''
+after-example = '''
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/main.css' %}">
+'''
+
+
+[[entry]]
+id = "django-re-path-to-path"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "3.2"
+summary = "Use `path(\"items/\")` instead of `re_path(\"^items/$\")` when the pattern has no regex metacharacters"
+message = "the pattern only carries `^` / `$` anchors: `path()` needs neither and reads without raw strings"
+requires = []
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the pattern uses regex syntax (groups, quantifiers, character classes, converters written by hand)"
+before-example = '''
+from django.urls import path, re_path
+
+urlpatterns = [
+    re_path(r"^items/$", views.items),
+    re_path(r"^$", views.home),
+]
+'''
+after-example = '''
+from django.urls import path, re_path
+
+urlpatterns = [
+    path("items/", views.items),
+    path("", views.home),
+]
+'''
+
+
+[[entry]]
+id = "django-force-text"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "4.0"
+summary = "Use `force_str()` / `smart_str()` instead of the removed `force_text()` / `smart_text()`"
+message = "`django.utils.encoding.force_text()` and `smart_text()` were removed in Django 4.0"
+requires = ["4.0::removed::force_text_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 4.0 (`ImportError` at import time)"
+before-example = '''
+from django.utils.encoding import force_text, smart_text
+
+text = force_text(obj)
+short = smart_text(obj)
+'''
+after-example = '''
+from django.utils.encoding import force_str, smart_str
+
+text = force_str(obj)
+short = smart_str(obj)
+'''
+
+
+[[entry]]
+id = "django-ugettext"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "4.0"
+summary = "Use `gettext` / `gettext_lazy` / `ngettext` instead of the removed `ugettext*` / `ungettext*` aliases"
+message = "`ugettext()`, `ugettext_lazy()`, `ugettext_noop()`, `ungettext()`, `ungettext_lazy()` were removed in Django 4.0"
+requires = ["4.0::removed::ugettext_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 4.0 (`ImportError` at import time)"
+before-example = '''
+from django.utils.translation import ugettext, ugettext_lazy, ungettext
+
+label = ugettext("Welcome")
+name = ugettext_lazy("Name")
+items = ungettext("%s item", "%s items", n)
+'''
+after-example = '''
+from django.utils.translation import gettext, gettext_lazy, ngettext
+
+label = gettext("Welcome")
+name = gettext_lazy("Name")
+items = ngettext("%s item", "%s items", n)
+'''
+
+
+[[entry]]
+id = "django-conf-urls-url"
+class = "c1"
+impact = "high"
+track = "ast"
+since = "4.0"
+summary = "Use `path()` / `re_path()` from `django.urls` instead of the removed `django.conf.urls.url()`"
+message = "`django.conf.urls.url()` was removed in Django 4.0: `path()` for plain routes, `re_path()` for regular expressions"
+requires = ["4.0::removed::conf_urls_url_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 4.0 (`ImportError` at import time)"
+before-example = '''
+from django.conf.urls import url
+
+urlpatterns = [
+    url(r"^items/(?P<pk>\d+)/$", views.detail),
+]
+'''
+after-example = '''
+from django.urls import path, re_path
+
+urlpatterns = [
+    path("items/<int:pk>/", views.detail),
+]
+'''
+
+
+[[entry]]
+id = "django-is-ajax"
+class = "c1"
+impact = "medium"
+track = "ast"
+since = "4.0"
+summary = "Use `request.accepts(\"application/json\")` instead of the removed `request.is_ajax()`"
+message = "`HttpRequest.is_ajax()` was removed in Django 4.0 (it relied on the non-standard `HTTP_X_REQUESTED_WITH` header)"
+requires = ["4.0::removed::is_ajax_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the client cannot send an `Accept: application/json` header (fix the client instead of keeping `is_ajax`)"
+before-example = '''
+if request.is_ajax():
+    return JsonResponse(data)
+return render(request, "page.html", data)
+'''
+after-example = '''
+if request.accepts("application/json"):
+    return JsonResponse(data)
+return render(request, "page.html", data)
+'''
+
+
+[[entry]]
+id = "django-nullboolean-field"
+class = "c1"
+impact = "medium"
+track = "ast"
+since = "4.0"
+summary = "Use `BooleanField(null=True)` instead of the removed `models.NullBooleanField`"
+message = "`NullBooleanField` was removed in Django 4.0 (except in historical migrations): `BooleanField(null=True)` is the replacement"
+requires = ["4.0::removed::nullboolean_field_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "the field appears in a historical migration file (keep it there; only the model class changes)"
+before-example = '''
+from django.db.models import Model, NullBooleanField
+
+class Profile(Model):
+    subscribed = NullBooleanField(default=None)
+'''
+after-example = '''
+from django.db.models import BooleanField, Model
+
+class Profile(Model):
+    subscribed = BooleanField(null=True, default=None)
+'''
+
+
+[[entry]]
+id = "django-ifequal"
+class = "c1"
+impact = "high"
+track = "template"
+since = "4.0"
+summary = "Use `{% if a == b %}` instead of the removed `{% ifequal %}`"
+message = "`{% ifequal %}` and `{% endifequal %}` were removed in Django 4.0"
+requires = ["4.0::removed::ifequal_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 4.0 (`TemplateSyntaxError` at render time)"
+before-example = '''
+{% ifequal user.id comment.user_id %}
+  <b>author</b>
+{% endifequal %}
+'''
+after-example = '''
+{% if user.id == comment.user_id %}
+  <b>author</b>
+{% endif %}
+'''
+
+
+[[entry]]
+id = "django-ifnotequal"
+class = "c1"
+impact = "high"
+track = "template"
+since = "4.0"
+summary = "Use `{% if a != b %}` instead of the removed `{% ifnotequal %}`"
+message = "`{% ifnotequal %}` and `{% endifnotequal %}` were removed in Django 4.0"
+requires = ["4.0::removed::ifequal_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 4.0 (`TemplateSyntaxError` at render time)"
+before-example = '''
+{% ifnotequal item.status 'draft' %}
+  published
+{% endifnotequal %}
+'''
+after-example = '''
+{% if item.status != 'draft' %}
+  published
+{% endif %}
+'''
+
+
+[[entry]]
+id = "django-pytz"
+class = "c3"
+impact = "high"
+track = "ast"
+since = "4.0"
+summary = "Use `zoneinfo.ZoneInfo(\"Europe/Paris\")` and `datetime.UTC` instead of `pytz`"
+message = "Django 4.0 made `zoneinfo` the default and removed pytz support in 5.0"
+requires = ["4.0::breaking::zoneinfo_default"]
+see-also = ["5.0::removed::pytz_removed"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "replace `tz.localize(dt)` with `dt.replace(tzinfo=TZ)` and `tz.normalize(dt)` with `dt.astimezone(TZ)`; `pytz.utc` -> `datetime.UTC` (3.11+) or `datetime.timezone.utc`"
+verified-by = "reading"
+behavior = "none"
+semver = "none"
+keep-when = "third-party code still requires pytz objects (`localize()` semantics differ from aware datetimes)"
+before-example = '''
+import pytz
+
+TZ = pytz.timezone("Europe/Paris")
+now = TZ.localize(datetime(2024, 1, 1))
+'''
+after-example = '''
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo("Europe/Paris")
+now = datetime(2024, 1, 1, tzinfo=TZ)
+'''
+
+
+[[entry]]
+id = "django-is-dst-argument"
+class = "c1"
+impact = "low"
+track = "ast"
+since = "4.0"
+summary = "Drop the pytz-specific `is_dst=` argument of `make_aware()`, `datetimes()` and the `Trunc*` functions"
+message = "the `is_dst` argument was removed in Django 5.0 together with pytz support"
+requires = ["4.0::deprecated::is_dst_deprecated"]
+see-also = ["5.0::removed::pytz_removed"]
+confidence = "exact"
+status = "stable"
+default = "on"
+earned = "MachineApplicable"
+behavior = "none"
+semver = "none"
+keep-when = "never under Django >= 5.0 (`TypeError`)"
+before-example = '''
+aware = timezone.make_aware(naive, timezone.utc, is_dst=None)
+qs = Event.objects.datetimes("at", "day", is_dst=False)
+'''
+after-example = '''
+aware = timezone.make_aware(naive, timezone.utc)
+qs = Event.objects.datetimes("at", "day")
+'''
+
+
+[[entry]]
+id = "django-removed-settings"
+class = "c3"
+impact = "high"
+track = "ast"
+since = "4.0"
+summary = "Drop settings removed or superseded between Django 3.2 and 6.1 (`USE_L10N`, `CSRF_COOKIE_MASKED`, `PASSWORD_RESET_TIMEOUT_DAYS`, `DEFAULT_FILE_STORAGE`, the `EMAIL_*` family, ...)"
+message = "the setting was removed, or is transitional and removed at the stated release"
+requires = ["4.0::deprecated::use_tz_default_change", "4.0::removed::hashing_settings_removed", "4.0::deprecated::baseconv_datetimesafe_deprecated"]
+see-also = ["4.1::deprecated::csrf_cookie_masked", "4.1::deprecated::pickle_serializer", "4.2::deprecated::storage_settings_deprecated", "5.0::deprecated::urlfield_scheme_change", "5.0::deprecated::format_html_args", "5.0::breaking::div_form_default", "6.0::deprecated::admins_managers_emails", "6.1::deprecated::email_settings_deprecated", "5.1::removed::storage_settings_removed"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "each setting has its own removal release; the message names it — remove only once the project's Django floor is at or above it"
+verified-by = "reading"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports the Django release that documents the setting (check the per-setting version in the message)"
+before-example = '''
+USE_L10N = True
+CSRF_COOKIE_MASKED = True
+PASSWORD_RESET_TIMEOUT_DAYS = 3
+DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
+'''
+after-example = '''
+PASSWORD_RESET_TIMEOUT = 3 * 60 * 60 * 24
+STORAGES = {
+    "default": {"BACKEND": "storages.backends.s3boto3.S3Boto3Storage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
+}
+'''
+
+
+[[entry]]
+id = "django-removed-imports"
+class = "c3"
+impact = "medium"
+track = "ast"
+since = "4.0"
+summary = "Do not import names removed from the `django` namespace (`urlquote`, `is_safe_url`, `postgres.fields.JSONField`, `GeoModelAdmin`, `ping_google`, `ChoicesMeta`, `itercompat`, ...)"
+message = "the name was removed from the `django` namespace at the stated release; import the replacement"
+requires = ["4.0::removed::http_utils_removed", "4.0::removed::postgres_jsonfield_removed"]
+see-also = ["5.0::removed::baseconv_datetimesafe_removed", "5.1::removed::storage_settings_removed", "6.0::removed::choices_meta_removed", "6.0::removed::itercompat_removed", "6.1::deprecated::bit_aggregates_pg_deprecated"]
+confidence = "check"
+status = "stable"
+default = "on"
+check = "each name has its own removal release (4.0, 5.0, 5.1, 6.0 or 6.1); the message names the replacement"
+verified-by = "reading"
+behavior = "none"
+semver = "none"
+keep-when = "the import lives in a historical migration file or in a compatibility shim guarded by `django.VERSION`"
+before-example = '''
+from django.utils.http import is_safe_url
+from django.contrib.gis.admin import OSMGeoAdmin
+from django.db.models.enums import ChoicesMeta
+'''
+after-example = '''
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.contrib.gis.admin import GISModelAdmin
+from django.db.models.enums import ChoicesType
+'''
+
+
+[[entry]]
+id = "django-default-auto-field"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.2"
+summary = "Declare `DEFAULT_AUTO_FIELD` explicitly (`\"django.db.models.BigAutoField\"`): the default changed from `AutoField` to `BigAutoField` in Django 6.0"
+message = "every new app inherits the project-wide primary-key type; `startproject` no longer writes the setting in 6.0"
+requires = ["3.2::feature::default_auto_field"]
+see-also = ["6.0::breaking::default_auto_field_big"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project keeps `AutoField` deliberately (primary keys must stay 32-bit for a legacy client)"
+before-example = '''
+# settings.py (new project, Django 5.x)
+# DEFAULT_AUTO_FIELD unset -> apps get AutoField until 6.0
+'''
+after-example = '''
+# settings.py
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+'''
+
+
+[[entry]]
+id = "django-queryset-alias"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "3.2"
+summary = "Use `QuerySet.alias()` for annotations that are only filtered / ordered on, `annotate()` only for values you fetch"
+message = "`alias()` keeps the expression out of the SELECT clause; `annotate()` always selects it"
+requires = ["3.2::feature::queryset_alias"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the annotation is needed in results (`values()`, template access) — use `annotate()`"
+before-example = '''
+qs = Book.objects.annotate(n_pages=Count("chapters")).filter(n_pages__gte=10).only("id")
+'''
+after-example = '''
+qs = Book.objects.alias(n_pages=Count("chapters")).filter(n_pages__gte=10).only("id")
+'''
+
+
+[[entry]]
+id = "django-async-cache"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "4.0"
+summary = "Use the async cache API (`aget()`, `aadd()`, `aset()`, `aget_or_set()`, `adelete_many()`) inside async views"
+message = "the `a`-prefixed methods avoid a `sync_to_async` hop per cache call"
+requires = ["4.0::feature::async_cache"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the code path is synchronous"
+before-example = '''
+value = await sync_to_async(cache.get)("key")
+'''
+after-example = '''
+value = await cache.aget("key")
+'''
+
+
+[[entry]]
+id = "django-functional-unique"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "4.0"
+summary = "Express functional uniqueness with `UniqueConstraint(Lower(\"email\"), name=...)` instead of overriding `save()` / `clean()`"
+message = "functional unique constraints are enforced by the database since Django 4.0"
+requires = ["4.0::feature::functional_unique"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the uniqueness rule spans rows or needs application-level side effects"
+before-example = '''
+class Meta:
+    constraints = [models.UniqueConstraint(fields=["email"], name="uniq_email")]
+'''
+after-example = '''
+class Meta:
+    constraints = [models.UniqueConstraint(models.Lower("email"), name="uniq_email_ci")]
+'''
+
+
+[[entry]]
+id = "django-redis-cache"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "4.0"
+summary = "Prefer `django.core.cache.backends.redis.RedisCache` for shared caches"
+message = "Django 4.0 ships a maintained Redis backend (requires `redis-py`)"
+requires = ["4.0::feature::redis_cache"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the deployment has no Redis service"
+before-example = '''
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache_table"}}
+'''
+after-example = '''
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": "redis://127.0.0.1:6379"}}
+'''
+
+
+[[entry]]
+id = "django-scrypt"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "4.0"
+summary = "Prefer `ScryptPasswordHasher` (or Argon2) over PBKDF2 when the deployment has OpenSSL 1.1+"
+message = "Django 4.0 added `ScryptPasswordHasher`; existing hashes upgrade on login when it is first in `PASSWORD_HASHERS`"
+requires = ["4.0::feature::scrypt_hasher"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the hosting environment lacks OpenSSL 1.1+ or must keep PBKDF2 for FIPS reasons"
+before-example = '''
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.PBKDF2PasswordHasher"]
+'''
+after-example = '''
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.ScryptPasswordHasher", "django.contrib.auth.hashers.PBKDF2PasswordHasher"]
+'''
+
+
+[[entry]]
+id = "django-capture-on-commit"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "4.0"
+summary = "Test `transaction.on_commit()` callbacks with `TestCase.captureOnCommitCallbacks(execute=True)`"
+message = "`on_commit` callbacks never run inside a `TestCase` transaction unless captured"
+requires = ["4.0::feature::capture_on_commit"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the test uses `TransactionTestCase` (callbacks run for real)"
+before-example = '''
+transaction.on_commit(notify)
+# callback silently skipped in tests
+'''
+after-example = '''
+with self.captureOnCommitCallbacks(execute=True):
+    transaction.on_commit(notify)
+'''
+
+
+[[entry]]
+id = "django-async-orm"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "4.1"
+summary = "Use the async ORM interface (`aget()`, `acreate()`, `aupdate()`, `adelete()`, `aaggregate()`, `aiterator()`, ...) in async views instead of `sync_to_async`"
+message = "Django 4.1 added `a*` twins for the `QuerySet` and manager methods; the DB driver still runs synchronously through `sync_to_async`"
+requires = ["4.1::feature::async_orm"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the code path is synchronous, or the queryset mixes `async` iteration with sync access in the same context"
+before-example = '''
+user = await sync_to_async(User.objects.get)(pk=pk)
+'''
+after-example = '''
+user = await User.objects.aget(pk=pk)
+'''
+
+
+[[entry]]
+id = "django-async-views"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "4.1"
+summary = "Declare async view handlers (`async def get(self, request, ...)` on `View` subclasses; async functions for `login_required` / `require_POST` decorated views)"
+message = "Django 4.1 dispatches to async handlers natively; Django 5.0 added async support to the auth and HTTP-method decorators"
+requires = ["4.1::feature::async_cbv_handlers"]
+see-also = ["5.0::feature::async_auth"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the view is fully synchronous (an `async def` wrapper only adds overhead)"
+before-example = '''
+class Ping(View):
+    def get(self, request):
+        return JsonResponse({"ok": True})
+'''
+after-example = '''
+class Ping(View):
+    async def get(self, request):
+        return await fetch_status()
+'''
+
+
+[[entry]]
+id = "django-constraint-validation"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "4.1"
+summary = "Rely on `Model.full_clean()` validating `Meta.constraints` instead of hand-written `clean()` checks"
+message = "`CheckConstraint`, `UniqueConstraint` and `ExclusionConstraint` are validated by `full_clean()` since Django 4.1"
+requires = ["4.1::feature::constraint_validation"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the check needs a custom error message path or spans instances"
+before-example = '''
+def clean(self):
+    if self.start >= self.end:
+        raise ValidationError("start must precede end")
+'''
+after-example = '''
+class Meta:
+    constraints = [models.CheckConstraint(condition=models.Q(start__lt=F("end")), name="start_before_end")]
+'''
+
+
+[[entry]]
+id = "django-div-form-templates"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "4.1"
+summary = "Adopt the `<div>`-based form templates (`Form.as_div()`, `template_name_div`) — the default since Django 5.0"
+message = "Django 4.1 introduced accessible `<div>` / `<fieldset>` form templates; `FORM_RENDERER = \"django.forms.renderers.DjangoDivFormRenderer\"` opted in early"
+requires = ["4.1::feature::div_form_templates"]
+see-also = ["5.0::breaking::div_form_default"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "CSS or tests depend on the legacy `<table>` / `<p>` markup"
+before-example = '''
+{{ form.as_p }}
+'''
+after-example = '''
+{{ form.as_div }}
+'''
+
+
+[[entry]]
+id = "django-secret-key-fallbacks"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "4.1"
+summary = "Rotate `SECRET_KEY` with `SECRET_KEY_FALLBACKS` instead of keeping the old key forever"
+message = "`SECRET_KEY_FALLBACKS` lists previous keys accepted for unsigning (sessions, cookies, tokens)"
+requires = ["4.1::feature::secret_key_fallbacks"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the deployment cannot coordinate a key rotation"
+before-example = '''
+SECRET_KEY = "old-key-that-never-changes"
+'''
+after-example = '''
+SECRET_KEY = "new-key"
+SECRET_KEY_FALLBACKS = ["old-key-that-never-changes"]
+'''
+
+
+[[entry]]
+id = "django-storages"
+class = "c4"
+impact = "high"
+track = "guideline-only"
+since = "4.2"
+summary = "Configure storages with the `STORAGES` setting (`{\"default\": {...}, \"staticfiles\": {...}}`) instead of `DEFAULT_FILE_STORAGE` / `STATICFILES_STORAGE`"
+message = "`STORAGES` supports multiple storages by alias and `InMemoryStorage` for tests; the old settings were removed in 5.1"
+requires = ["4.2::feature::storages_setting"]
+see-also = ["5.1::removed::storage_settings_removed"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the project still supports Django < 4.2"
+before-example = '''
+DEFAULT_FILE_STORAGE = "storages.backends.s3.S3Storage"
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+'''
+after-example = '''
+STORAGES = {
+    "default": {"BACKEND": "storages.backends.s3.S3Storage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+'''
+
+
+[[entry]]
+id = "django-db-comments"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "4.2"
+summary = "Document columns and tables in the database with `Field(db_comment=...)` and `Meta.db_table_comment`"
+message = "Django 4.2 added database comments; ` AlterModelTableComment` migrates them"
+requires = ["4.2::feature::db_comments"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the database backend has no comment support (SQLite)"
+before-example = '''
+total = models.DecimalField(max_digits=10, decimal_places=2)
+'''
+after-example = '''
+total = models.DecimalField(max_digits=10, decimal_places=2, db_comment=" incl. taxes, in EUR ")
+'''
+
+
+[[entry]]
+id = "django-on-commit-robust"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "4.2"
+summary = "Use `transaction.on_commit(func, robust=True)` for callbacks whose failures must not break the request"
+message = "`robust=True` logs and swallows exceptions raised by the callback"
+requires = ["4.2::feature::on_commit_robust"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "a failing callback must abort the calling code path"
+before-example = '''
+transaction.on_commit(send_receipt_email)
+'''
+after-example = '''
+transaction.on_commit(send_receipt_email, robust=True)
+'''
+
+
+[[entry]]
+id = "django-client-headers"
+class = "c4"
+impact = "low"
+track = "guideline-only"
+since = "4.2"
+summary = "Pass `headers={...}` / `query_params={...}` to the test client instead of hand-built `HTTP_*` keyword arguments"
+message = "Django 4.2 added `headers=` to `Client`, `AsyncClient`, `RequestFactory` (5.1: `query_params=`)"
+requires = ["4.2::feature::client_headers"]
+see-also = ["5.1::feature::query_params"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the test intentionally exercises a header name that is not a valid keyword"
+before-example = '''
+self.client.get("/", HTTP_ACCEPT_LANGUAGE="fr")
+'''
+after-example = '''
+self.client.get("/", headers={"accept-language": "fr"})
+'''
+
+
+[[entry]]
+id = "django-json-string-literals"
+class = "c4"
+impact = "medium"
+track = "guideline-only"
+since = "4.2"
+summary = "Pass Python values (not JSON-encoded strings) to `JSONField` lookups: `Value(None, JSONField())`, `[]`, `\"foo\"`"
+message = "encoded JSON string literals in `JSONField` lookups were deprecated in 4.2 and removed in 5.1"
+requires = ["4.2::deprecated::json_string_literals"]
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+semver = "none"
+keep-when = "the queryset targets Django < 4.2 as well"
+before-example = '''
+Event.objects.filter(data=Value("null"))
+'''
+after-example = '''
+from django.db.models import JSONField
+
+Event.objects.filter(data=Value(None, output_field=JSONField()))
+'''
+

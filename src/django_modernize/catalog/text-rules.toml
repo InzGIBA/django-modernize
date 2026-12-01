@@ -1,0 +1,53 @@
+# Text modernization rules for Django projects (READMEs, scripts, Dockerfiles, CI, requirements).
+# Applicability is always capped at `MaybeIncorrect` because a regex cannot understand its context.
+
+[[rule]]
+id = "django-admin-py"
+requires = ["4.0::removed::django_admin_py_removed"]
+since = "4.0"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+summary = "Use `django-admin` instead of the removed `django-admin.py` entry point in scripts, docs, and Dockerfiles"
+explanation = "The `django-admin.py` script was removed in Django 4.0; `django-admin` (console script) or `python -m django` are the supported entry points."
+keep-when = "the script targets Django < 4.0 deployments"
+check-message = "verify the script does not rely on the legacy `.py` path resolution"
+verified-by = "reading"
+files = ["*.md", "*.rst", "*.sh", "*.toml", "Dockerfile*", "*/Dockerfile*", "Makefile", "justfile", "Justfile", ".github/workflows/*.yml", ".github/workflows/*.yaml", "*.txt"]
+pattern = "(?<![\\w.-])django-admin\\.py\\b"
+replacement = "django-admin"
+
+[[rule]]
+id = "django-pytz-requirement"
+requires = ["4.0::breaking::zoneinfo_default"]
+since = "4.0"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+summary = "Drop the `pytz` requirement: Django 4.0 uses `zoneinfo` by default and removed pytz support in 5.0"
+explanation = "Django 4.0 switched to the standard-library `zoneinfo`; `pytz` is only needed for third-party libraries that still require it."
+keep-when = "another dependency in the project requires pytz objects"
+check-message = "verify no third-party library in the project needs pytz before removing it"
+verified-by = "reading"
+files = ["requirements*.txt", "constraints*.txt", "pyproject.toml", "setup.cfg", "Pipfile"]
+pattern = "(?i)(?<![\\w.-])pytz(?:\\[[^\\]]*\\])?\\s*(?:[<>=~!]+[^\\s\",\\]\\n]*)?"
+exclude-files = ["requirements-legacy*.txt"]
+
+[[rule]]
+id = "django-cx-oracle"
+requires = ["5.0::deprecated::cx_oracle_deprecated"]
+since = "5.0"
+confidence = "check"
+status = "stable"
+default = "on"
+behavior = "none"
+summary = "Replace the `cx_Oracle` requirement with `oracledb` (deprecated in Django 5.0)"
+explanation = "Django 5.0 deprecated `cx_Oracle` in favour of `oracledb` 1.3.2+, the thin-by-default driver that needs no Oracle client libraries."
+keep-when = "the deployment cannot use the thin mode and the thick mode is not yet validated"
+check-message = "verify the `oracledb` thin mode can reach the database (or call `oracledb.init_oracle_client()` for thick mode)"
+verified-by = "reading"
+files = ["requirements*.txt", "constraints*.txt", "pyproject.toml", "setup.cfg"]
+pattern = "(?i)(?<![\\w.-])cx[-_]oracle(?![\\w-])"
+replacement = "oracledb"

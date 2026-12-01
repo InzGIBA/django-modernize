@@ -1,0 +1,1125 @@
+# Family- and section-classified triage ledger covering Django 3.2..=6.1.
+# Generated deterministically by `python -m xtask inventory` from `catalog/inventory/*.toml` and cross-linked
+# to `catalog/entries/*.toml`, `catalog/pyproject-rules.toml`, and `catalog/text-rules.toml`.
+covers = ["3.2", "6.1"]
+
+[[entry]]
+key = "3.2::feature::default_auto_field"
+since = "3.2"
+outcome = "rule"
+rules = ["django-default-auto-field"]
+reason = "covered by rule(s) django-default-auto-field"
+checked-sources = ["catalog/inventory/3.2.toml"]
+
+[[entry]]
+key = "3.2::feature::functional_indexes"
+since = "3.2"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.2.toml"]
+
+[[entry]]
+key = "3.2::feature::jsonfield"
+since = "3.2"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/3.2.toml"]
+
+[[entry]]
+key = "3.2::feature::queryset_alias"
+since = "3.2"
+outcome = "rule"
+rules = ["django-queryset-alias"]
+reason = "covered by rule(s) django-queryset-alias"
+checked-sources = ["catalog/inventory/3.2.toml"]
+
+[[entry]]
+key = "3.2::note::python_support_matrix"
+since = "3.2"
+outcome = "rule"
+rules = ["pyproject-django-lower-bound", "pyproject-django-python-ceiling", "pyproject-django-python-floor"]
+reason = "covered by rule(s) pyproject-django-lower-bound, pyproject-django-python-ceiling, pyproject-django-python-floor"
+checked-sources = ["catalog/inventory/3.2.toml"]
+
+[[entry]]
+key = "3.2::removed::staticfiles_templatetag_removed"
+since = "3.2"
+outcome = "rule"
+rules = ["django-load-staticfiles"]
+reason = "covered by rule(s) django-load-staticfiles"
+checked-sources = ["catalog/inventory/3.2.toml"]
+
+[[entry]]
+key = "4.0::breaking::zoneinfo_default"
+since = "4.0"
+outcome = "rule"
+rules = ["django-pytz", "django-pytz-requirement"]
+reason = "covered by rule(s) django-pytz, django-pytz-requirement"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::deprecated::aggregate_empty_result"
+since = "4.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::deprecated::baseconv_datetimesafe_deprecated"
+since = "4.0"
+outcome = "rule"
+rules = ["django-removed-settings"]
+reason = "covered by rule(s) django-removed-settings"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::deprecated::is_dst_deprecated"
+since = "4.0"
+outcome = "rule"
+rules = ["django-is-dst-argument"]
+reason = "covered by rule(s) django-is-dst-argument"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::deprecated::use_tz_default_change"
+since = "4.0"
+outcome = "rule"
+rules = ["django-removed-settings"]
+reason = "covered by rule(s) django-removed-settings"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::feature::async_cache"
+since = "4.0"
+outcome = "rule"
+rules = ["django-async-cache"]
+reason = "covered by rule(s) django-async-cache"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::feature::capture_on_commit"
+since = "4.0"
+outcome = "rule"
+rules = ["django-capture-on-commit"]
+reason = "covered by rule(s) django-capture-on-commit"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::feature::functional_unique"
+since = "4.0"
+outcome = "rule"
+rules = ["django-functional-unique"]
+reason = "covered by rule(s) django-functional-unique"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::feature::redis_cache"
+since = "4.0"
+outcome = "rule"
+rules = ["django-redis-cache"]
+reason = "covered by rule(s) django-redis-cache"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::feature::scrypt_hasher"
+since = "4.0"
+outcome = "rule"
+rules = ["django-scrypt"]
+reason = "covered by rule(s) django-scrypt"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::feature::template_form_rendering"
+since = "4.0"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::removed::conf_urls_url_removed"
+since = "4.0"
+outcome = "rule"
+rules = ["django-conf-urls-url"]
+reason = "covered by rule(s) django-conf-urls-url"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::removed::django_admin_py_removed"
+since = "4.0"
+outcome = "rule"
+rules = ["django-admin-py"]
+reason = "covered by rule(s) django-admin-py"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::removed::force_text_removed"
+since = "4.0"
+outcome = "rule"
+rules = ["django-force-text"]
+reason = "covered by rule(s) django-force-text"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::removed::hashing_settings_removed"
+since = "4.0"
+outcome = "rule"
+rules = ["django-removed-settings"]
+reason = "covered by rule(s) django-removed-settings"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::removed::http_utils_removed"
+since = "4.0"
+outcome = "rule"
+rules = ["django-removed-imports"]
+reason = "covered by rule(s) django-removed-imports"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::removed::ifequal_removed"
+since = "4.0"
+outcome = "rule"
+rules = ["django-ifequal", "django-ifnotequal"]
+reason = "covered by rule(s) django-ifequal, django-ifnotequal"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::removed::is_ajax_removed"
+since = "4.0"
+outcome = "rule"
+rules = ["django-is-ajax"]
+reason = "covered by rule(s) django-is-ajax"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::removed::nullboolean_field_removed"
+since = "4.0"
+outcome = "rule"
+rules = ["django-nullboolean-field"]
+reason = "covered by rule(s) django-nullboolean-field"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::removed::postgres_jsonfield_removed"
+since = "4.0"
+outcome = "rule"
+rules = ["django-removed-imports"]
+reason = "covered by rule(s) django-removed-imports"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.0::removed::ugettext_removed"
+since = "4.0"
+outcome = "rule"
+rules = ["django-ugettext"]
+reason = "covered by rule(s) django-ugettext"
+checked-sources = ["catalog/inventory/4.0.toml"]
+
+[[entry]]
+key = "4.1::deprecated::cached_property_name"
+since = "4.1"
+outcome = "rule"
+rules = ["django-cached-property-name"]
+reason = "covered by rule(s) django-cached-property-name"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.1::deprecated::csrf_cookie_masked"
+since = "4.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.1::deprecated::logout_via_get"
+since = "4.1"
+outcome = "rule"
+rules = ["django-logout-get"]
+reason = "covered by rule(s) django-logout-get"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.1::deprecated::nulls_first_false"
+since = "4.1"
+outcome = "rule"
+rules = ["django-nulls-first-false"]
+reason = "covered by rule(s) django-nulls-first-false"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.1::deprecated::pickle_serializer"
+since = "4.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.1::deprecated::query_iterator_prefetch"
+since = "4.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.1::deprecated::timezone_utc_deprecated"
+since = "4.1"
+outcome = "rule"
+rules = ["django-timezone-utc"]
+reason = "covered by rule(s) django-timezone-utc"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.1::feature::async_cbv_handlers"
+since = "4.1"
+outcome = "rule"
+rules = ["django-async-views"]
+reason = "covered by rule(s) django-async-views"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.1::feature::async_orm"
+since = "4.1"
+outcome = "rule"
+rules = ["django-async-orm"]
+reason = "covered by rule(s) django-async-orm"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.1::feature::constraint_validation"
+since = "4.1"
+outcome = "rule"
+rules = ["django-constraint-validation"]
+reason = "covered by rule(s) django-constraint-validation"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.1::feature::div_form_templates"
+since = "4.1"
+outcome = "rule"
+rules = ["django-div-form-templates"]
+reason = "covered by rule(s) django-div-form-templates"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.1::feature::optimizemigration"
+since = "4.1"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.1::feature::secret_key_fallbacks"
+since = "4.1"
+outcome = "rule"
+rules = ["django-secret-key-fallbacks"]
+reason = "covered by rule(s) django-secret-key-fallbacks"
+checked-sources = ["catalog/inventory/4.1.toml"]
+
+[[entry]]
+key = "4.2::deprecated::assert_names_deprecated"
+since = "4.2"
+outcome = "rule"
+rules = ["django-assert-names"]
+reason = "covered by rule(s) django-assert-names"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::deprecated::citext_deprecated"
+since = "4.2"
+outcome = "rule"
+rules = ["django-ci-text-fields"]
+reason = "covered by rule(s) django-ci-text-fields"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::deprecated::index_together_deprecated"
+since = "4.2"
+outcome = "rule"
+rules = ["django-index-together"]
+reason = "covered by rule(s) django-index-together"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::deprecated::json_string_literals"
+since = "4.2"
+outcome = "rule"
+rules = ["django-json-string-literals"]
+reason = "covered by rule(s) django-json-string-literals"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::deprecated::length_is_deprecated"
+since = "4.2"
+outcome = "rule"
+rules = ["django-length-is"]
+reason = "covered by rule(s) django-length-is"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::deprecated::make_random_password_deprecated"
+since = "4.2"
+outcome = "rule"
+rules = ["django-make-random-password"]
+reason = "covered by rule(s) django-make-random-password"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::deprecated::sha1_hashers_deprecated"
+since = "4.2"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::deprecated::signer_positional_deprecated"
+since = "4.2"
+outcome = "rule"
+rules = ["django-positional-signer"]
+reason = "covered by rule(s) django-positional-signer"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::deprecated::storage_settings_deprecated"
+since = "4.2"
+outcome = "rule"
+rules = ["django-get-storage-class"]
+reason = "covered by rule(s) django-get-storage-class"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::feature::async_model_methods"
+since = "4.2"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::feature::client_headers"
+since = "4.2"
+outcome = "rule"
+rules = ["django-client-headers"]
+reason = "covered by rule(s) django-client-headers"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::feature::db_comments"
+since = "4.2"
+outcome = "rule"
+rules = ["django-db-comments"]
+reason = "covered by rule(s) django-db-comments"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::feature::in_memory_storage"
+since = "4.2"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::feature::on_commit_robust"
+since = "4.2"
+outcome = "rule"
+rules = ["django-on-commit-robust"]
+reason = "covered by rule(s) django-on-commit-robust"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::feature::psycopg3"
+since = "4.2"
+outcome = "out-of-scope"
+reason = "dependency, platform, or deployment change with no source-level idiom"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::feature::storages_setting"
+since = "4.2"
+outcome = "rule"
+rules = ["django-storages"]
+reason = "covered by rule(s) django-storages"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "4.2::security::gzip_breach_mitigation"
+since = "4.2"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/4.2.toml"]
+
+[[entry]]
+key = "5.0::breaking::div_form_default"
+since = "5.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::deprecated::choices_meta_renamed"
+since = "5.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::deprecated::cx_oracle_deprecated"
+since = "5.0"
+outcome = "rule"
+rules = ["django-cx-oracle"]
+reason = "covered by rule(s) django-cx-oracle"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::deprecated::format_html_args"
+since = "5.0"
+outcome = "rule"
+rules = ["django-format-html-no-args"]
+reason = "covered by rule(s) django-format-html-no-args"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::deprecated::urlfield_scheme_change"
+since = "5.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::feature::admin_facets"
+since = "5.0"
+outcome = "rule"
+rules = ["django-admin-facets"]
+reason = "covered by rule(s) django-admin-facets"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::feature::async_auth"
+since = "5.0"
+outcome = "rule"
+rules = ["django-async-auth"]
+reason = "covered by rule(s) django-async-auth"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::feature::choices_mappings"
+since = "5.0"
+outcome = "rule"
+rules = ["django-choices-mappings"]
+reason = "covered by rule(s) django-choices-mappings"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::feature::composite_lookups"
+since = "5.0"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::feature::db_default"
+since = "5.0"
+outcome = "rule"
+rules = ["django-db-default"]
+reason = "covered by rule(s) django-db-default"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::feature::field_group"
+since = "5.0"
+outcome = "rule"
+rules = ["django-field-group"]
+reason = "covered by rule(s) django-field-group"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::feature::generated_field"
+since = "5.0"
+outcome = "rule"
+rules = ["django-generated-field"]
+reason = "covered by rule(s) django-generated-field"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::note::positional_save_deprecated_later"
+since = "5.0"
+outcome = "out-of-scope"
+reason = "dependency, platform, or deployment change with no source-level idiom"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::removed::baseconv_datetimesafe_removed"
+since = "5.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::removed::crypt_hasher_removed"
+since = "5.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::removed::csrf_cookie_masked_removed"
+since = "5.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::removed::logout_get_removed"
+since = "5.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::removed::nulls_first_false_removed"
+since = "5.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::removed::pickle_serializer_removed"
+since = "5.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::removed::pytz_removed"
+since = "5.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.0::removed::timezone_utc_removed"
+since = "5.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.0.toml"]
+
+[[entry]]
+key = "5.1::deprecated::check_constraint_check_kwarg"
+since = "5.1"
+outcome = "rule"
+rules = ["django-check-constraint-kwargs"]
+reason = "covered by rule(s) django-check-constraint-kwargs"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::deprecated::itercompat_deprecated"
+since = "5.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::deprecated::log_deletion_deprecated"
+since = "5.1"
+outcome = "rule"
+rules = ["django-log-deletion"]
+reason = "covered by rule(s) django-log-deletion"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::deprecated::save_positional_deprecated"
+since = "5.1"
+outcome = "rule"
+rules = ["django-save-positional-args"]
+reason = "covered by rule(s) django-save-positional-args"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::feature::async_sessions"
+since = "5.1"
+outcome = "rule"
+rules = ["django-async-sessions"]
+reason = "covered by rule(s) django-async-sessions"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::feature::domain_name_validator"
+since = "5.1"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::feature::from_queryset_refresh"
+since = "5.1"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::feature::login_required_middleware"
+since = "5.1"
+outcome = "rule"
+rules = ["django-login-required-middleware"]
+reason = "covered by rule(s) django-login-required-middleware"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::feature::postgres_pools"
+since = "5.1"
+outcome = "rule"
+rules = ["django-postgres-pools"]
+reason = "covered by rule(s) django-postgres-pools"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::feature::query_params"
+since = "5.1"
+outcome = "rule"
+rules = ["django-query-params"]
+reason = "covered by rule(s) django-query-params"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::feature::querystring_tag"
+since = "5.1"
+outcome = "rule"
+rules = ["django-querystring-tag"]
+reason = "covered by rule(s) django-querystring-tag"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::removed::assert_names_removed"
+since = "5.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::removed::citext_removed"
+since = "5.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::removed::index_together_removed"
+since = "5.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::removed::length_is_removed"
+since = "5.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::removed::make_random_password_removed"
+since = "5.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::removed::sha1_hashers_removed"
+since = "5.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::removed::signer_positional_removed"
+since = "5.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.1::removed::storage_settings_removed"
+since = "5.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.1.toml"]
+
+[[entry]]
+key = "5.2::breaking::array_agg_core"
+since = "5.2"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "5.2::deprecated::aggregate_ordering_deprecated"
+since = "5.2"
+outcome = "rule"
+rules = ["django-postgres-aggregate-ordering"]
+reason = "covered by rule(s) django-postgres-aggregate-ordering"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "5.2::deprecated::finders_find_all_deprecated"
+since = "5.2"
+outcome = "rule"
+rules = ["django-finders-find-all"]
+reason = "covered by rule(s) django-finders-find-all"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "5.2::deprecated::login_fallback_deprecated"
+since = "5.2"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "5.2::feature::alter_constraint"
+since = "5.2"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "5.2::feature::async_auth_managers"
+since = "5.2"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "5.2::feature::bound_field_class"
+since = "5.2"
+outcome = "needs-types"
+reason = "needs model / field / form type resolution (C4 guideline documents the idiom)"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "5.2::feature::composite_primary_key"
+since = "5.2"
+outcome = "rule"
+rules = ["django-composite-primary-key"]
+reason = "covered by rule(s) django-composite-primary-key"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "5.2::feature::json_array"
+since = "5.2"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "5.2::feature::new_widgets"
+since = "5.2"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "5.2::feature::preserve_request_redirect"
+since = "5.2"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "5.2::feature::reverse_query_fragment"
+since = "5.2"
+outcome = "rule"
+rules = ["django-reverse-query"]
+reason = "covered by rule(s) django-reverse-query"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "5.2::feature::shell_autoload"
+since = "5.2"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/5.2.toml"]
+
+[[entry]]
+key = "6.0::breaking::default_auto_field_big"
+since = "6.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::breaking::modern_email_message"
+since = "6.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::deprecated::admins_managers_emails"
+since = "6.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::deprecated::mail_positional_deprecated"
+since = "6.0"
+outcome = "rule"
+rules = ["django-mail-positional-args"]
+reason = "covered by rule(s) django-mail-positional-args"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::feature::aggregate_order_by"
+since = "6.0"
+outcome = "rule"
+rules = ["django-aggregate-order-by"]
+reason = "covered by rule(s) django-aggregate-order-by"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::feature::async_paginator"
+since = "6.0"
+outcome = "rule"
+rules = ["django-async-paginator"]
+reason = "covered by rule(s) django-async-paginator"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::feature::background_tasks"
+since = "6.0"
+outcome = "rule"
+rules = ["django-background-tasks"]
+reason = "covered by rule(s) django-background-tasks"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::feature::csp"
+since = "6.0"
+outcome = "rule"
+rules = ["django-csp"]
+reason = "covered by rule(s) django-csp"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::feature::forloop_length"
+since = "6.0"
+outcome = "rule"
+rules = ["django-forloop-length"]
+reason = "covered by rule(s) django-forloop-length"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::feature::queryset_raw_composite"
+since = "6.0"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::feature::template_partials"
+since = "6.0"
+outcome = "rule"
+rules = ["django-template-partials"]
+reason = "covered by rule(s) django-template-partials"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::removed::check_constraint_check_removed"
+since = "6.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::removed::choices_meta_removed"
+since = "6.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::removed::div_renderers_removed"
+since = "6.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::removed::format_html_args_removed"
+since = "6.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::removed::itercompat_removed"
+since = "6.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::removed::log_deletion_removed"
+since = "6.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::removed::save_positional_removed"
+since = "6.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.0::removed::urlfield_https"
+since = "6.0"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.0.toml"]
+
+[[entry]]
+key = "6.1::breaking::db_support_dropped"
+since = "6.1"
+outcome = "out-of-scope"
+reason = "dependency, platform, or deployment change with no source-level idiom"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::deprecated::bit_aggregates_pg_deprecated"
+since = "6.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::deprecated::blank_choice_dash"
+since = "6.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::deprecated::email_settings_deprecated"
+since = "6.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::deprecated::select_related_no_args"
+since = "6.1"
+outcome = "rule"
+rules = ["django-select-related-no-args"]
+reason = "covered by rule(s) django-select-related-no-args"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::deprecated::values_list_flat"
+since = "6.1"
+outcome = "rule"
+rules = ["django-values-list-flat"]
+reason = "covered by rule(s) django-values-list-flat"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::feature::admin_action_location"
+since = "6.1"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::feature::core_bit_aggregates"
+since = "6.1"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::feature::csp_nonce_tag"
+since = "6.1"
+outcome = "rule"
+rules = ["django-csp-nonce-tag"]
+reason = "covered by rule(s) django-csp-nonce-tag"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::feature::db_level_delete"
+since = "6.1"
+outcome = "rule"
+rules = ["django-db-level-delete"]
+reason = "covered by rule(s) django-db-level-delete"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::feature::fetch_modes"
+since = "6.1"
+outcome = "rule"
+rules = ["django-fetch-modes"]
+reason = "covered by rule(s) django-fetch-modes"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::feature::json_null"
+since = "6.1"
+outcome = "rule"
+rules = ["django-json-null"]
+reason = "covered by rule(s) django-json-null"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::feature::mailers"
+since = "6.1"
+outcome = "rule"
+rules = ["django-mailers"]
+reason = "covered by rule(s) django-mailers"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::feature::redirect_max_length"
+since = "6.1"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::feature::uuid_functions"
+since = "6.1"
+outcome = "no-old-form"
+reason = "net-new framework capability (C0: no universal legacy idiom)"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::note::calendar_versioning"
+since = "6.1"
+outcome = "out-of-scope"
+reason = "dependency, platform, or deployment change with no source-level idiom"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::removed::aggregate_ordering_removed"
+since = "6.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::removed::finders_find_all_removed"
+since = "6.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::removed::login_fallback_removed"
+since = "6.1"
+outcome = "no-old-form"
+reason = "behaviour or packaging change without a single universal legacy idiom (see the matching rule or guideline)"
+checked-sources = ["catalog/inventory/6.1.toml"]
+
+[[entry]]
+key = "6.1::security::pbkdf2_iterations_1500000"
+since = "6.1"
+outcome = "out-of-scope"
+reason = "dependency, platform, or deployment change with no source-level idiom"
+checked-sources = ["catalog/inventory/6.1.toml"]

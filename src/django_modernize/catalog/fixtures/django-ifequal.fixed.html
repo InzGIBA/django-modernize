@@ -1,0 +1,9 @@
+<h1>Comments</h1>
+{% if user.id == comment.user_id %}
+  <b>author</b>
+{% endif %}
+{% if item.status == "draft" %}
+  draft
+{% endif %}
+{% ifnotequal a b %}x{% endifnotequal %}
+{% if user.pk == comment.pk %}y{% endif %}
