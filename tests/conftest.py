@@ -136,19 +136,22 @@ def make_project(
     template: str = LEGACY_TEMPLATE,
 ) -> Path:
     (root / "blog").mkdir(parents=True)
-    (root / "blog" / "__init__.py").write_text("")
-    (root / "blog" / "models.py").write_text(models)
-    (root / "blog" / "urls.py").write_text(urls)
+    (root / "blog" / "__init__.py").write_text("", encoding="utf-8")
+    (root / "blog" / "models.py").write_text(models, encoding="utf-8")
+    (root / "blog" / "urls.py").write_text(urls, encoding="utf-8")
     if template:
         (root / "blog" / "templates" / "blog").mkdir(parents=True)
-        (root / "blog" / "templates" / "blog" / "archive.html").write_text(template)
-    (root / "settings.py").write_text(settings)
+        (root / "blog" / "templates" / "blog" / "archive.html").write_text(
+            template, encoding="utf-8"
+        )
+    (root / "settings.py").write_text(settings, encoding="utf-8")
     deps_text = "".join(f'    "{d}",\n' for d in deps)
     (root / "pyproject.toml").write_text(
         '[project]\nname = "sample"\nversion = "0.1.0"\n'
         f'requires-python = "{python}"\n'
         + ("dependencies = [\n" + deps_text + "]\n" if deps_text else "")
-        + extra_pyproject
+        + extra_pyproject,
+        encoding="utf-8",
     )
     return root
 

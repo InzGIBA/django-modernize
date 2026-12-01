@@ -80,8 +80,9 @@ def test_version_gate_follows_django_floor(project: Path) -> None:
     text_report = run(["--assume-django-version", "6.1"], cwd=project)[1].text
     assert "was removed in Django 5.1" in text_report  # each setting names its removal release
     (project / "settings.py").write_text(
-        (project / "settings.py").read_text()
-        + 'EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"\nADMINS = [("Admin", "a@example.com")]\n'
+        (project / "settings.py").read_text(encoding="utf-8")
+        + 'EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"\nADMINS = [("Admin", "a@example.com")]\n',
+        encoding="utf-8",
     )
     at_6 = _at(project, "--assume-django-version", "6.1")
     assert "settings.py:10:1: django-removed-settings" in at_6  # EMAIL_BACKEND (6.1)
@@ -154,7 +155,8 @@ def test_inline_keep_in_template_needs_a_reason(tmp_path: Path) -> None:
     assert "django-ifequal" not in out.text and "django-ifnotequal" in out.text
     assert "suppressed by keep: 1 site" in out.text
     (project / "blog" / "templates" / "blog" / "archive.html").write_text(
-        "{# django-modernize: keep django-ifequal #}\n{% ifequal a b %}x{% endifequal %}\n"
+        "{# django-modernize: keep django-ifequal #}\n{% ifequal a b %}x{% endifequal %}\n",
+        encoding="utf-8",
     )
     _, out = run(["--rule", "django-ifequal", "--format", "compact"], cwd=project)
     assert "archive.html:2:1: django-ifequal" in out.text and "missing a reason" in out.text
@@ -163,7 +165,7 @@ def test_inline_keep_in_template_needs_a_reason(tmp_path: Path) -> None:
 # ---------------------------------------------------------------- suppression / config
 def test_config_disable_enable_and_unknown_rule_warning(project: Path) -> None:
     (project / ".django-modernize.toml").write_text(
-        'disable = ["django-ifequal", "not-a-rule"]\nexclude = ["settings.py"]\n'
+        'disable = ["django-ifequal", "not-a-rule"]\nexclude = ["settings.py"]\n', encoding="utf-8"
     )
     _, out = run(["--format", "compact"], cwd=project)
     assert "django-ifequal" not in out.text and "settings.py" not in out.text
@@ -176,13 +178,13 @@ def test_write_keep_then_check_is_clean(project: Path) -> None:
     count = len(_sites(run(["--format", "compact"], cwd=project)[1]))
     code, out = run(["--write-keep", "--reason", "initial adoption baseline"], cwd=project)
     assert code == 0 and f"wrote {count} new keep entries" in out.text
-    config = (project / ".django-modernize.toml").read_text()
+    config = (project / ".django-modernize.toml").read_text(encoding="utf-8")
     assert "[[keep-entry]]" in config and 'reason = "initial adoption baseline"' in config
     assert run(["--check"], cwd=project)[0] == 0
 
 
 def test_required_version_mismatch_is_a_config_error(project: Path) -> None:
-    (project / ".django-modernize.toml").write_text('required-version = "9.9"\n')
+    (project / ".django-modernize.toml").write_text('required-version = "9.9"\n', encoding="utf-8")
     assert run([], cwd=project)[0] == 2
 
 
@@ -194,18 +196,20 @@ def test_diff_working_tree_and_revision(tmp_path: Path) -> None:
     git(project, "commit", "-qm", "init")
     template = project / "blog" / "templates" / "blog" / "archive.html"
     template.write_text(
-        template.read_text()
+        template.read_text(encoding="utf-8")
         .replace("{% ifequal post.status 'draft' %}", "{% if post.status == 'draft' %}", 1)
-        .replace("{% endifequal %}", "{% endif %}", 1)
+        .replace("{% endifequal %}", "{% endif %}", 1),
+        encoding="utf-8",
     )
     git(project, "add", "-A")
     git(project, "commit", "-qm", "ifequal")
     template.write_text(
-        template.read_text().replace(
+        template.read_text(encoding="utf-8").replace(
             "{% load staticfiles %}",
             "{% load staticfiles %}\n{% ifequal a b %}late{% endifequal %}",
             1,
-        )
+        ),
+        encoding="utf-8",
     )
     git(project, "add", "-A")
     git(project, "commit", "-qm", "legacy helper")
@@ -232,7 +236,8 @@ def test_fix_requires_clean_git_tree(tmp_path: Path) -> None:
     git(project, "add", "-A")
     git(project, "commit", "-qm", "init")
     (project / "blog" / "models.py").write_text(
-        (project / "blog" / "models.py").read_text() + "\nDIRTY = 1\n"
+        (project / "blog" / "models.py").read_text(encoding="utf-8") + "\nDIRTY = 1\n",
+        encoding="utf-8",
     )
     code, out = run(["--fix"], cwd=project)
     assert code == 2 and "refusing to run `--fix` on a dirty Git working tree" in out.stderr
@@ -247,7 +252,7 @@ def test_fix_applies_machine_applicable_then_maybe_incorrect(tmp_path: Path) -> 
     code, out = run(["--fix", "--verify"], cwd=project)
     assert code == 0, out.stderr
     assert "verified: syntax check of 3 file(s) passed" in out.text  # models, urls, template
-    models = (project / "blog" / "models.py").read_text()
+    models = (project / "blog" / "models.py").read_text(encoding="utf-8")
     assert "models.BooleanField(null=True, default=None)" in models
     assert (
         "from django.utils.encoding import force_str" in models
@@ -255,22 +260,24 @@ def test_fix_applies_machine_applicable_then_maybe_incorrect(tmp_path: Path) -> 
     )
     assert "from django.utils.translation import gettext_lazy as _" in models
     assert "index_together" in models  # MaybeIncorrect: waits for the flag
-    urls = (project / "blog" / "urls.py").read_text()
+    urls = (project / "blog" / "urls.py").read_text(encoding="utf-8")
     assert urls.startswith("from django.urls import path\n") and 'path("", home)' in urls
     assert 'request.accepts("application/json")' in urls
-    template = (project / "blog" / "templates" / "blog" / "archive.html").read_text()
+    template = (project / "blog" / "templates" / "blog" / "archive.html").read_text(
+        encoding="utf-8"
+    )
     assert (
         template.startswith("{% load static %}\n") and "{% if post.status == 'draft' %}" in template
     )
     assert "{% endif %}" in template and "{% endifequal %}" not in template
-    assert "USE_L10N" in (project / "settings.py").read_text()
+    assert "USE_L10N" in (project / "settings.py").read_text(encoding="utf-8")
     git(project, "add", "-A")
     git(project, "commit", "-qm", "machine fixes")
     code, out = run(["--fix", "--verify", "--allow-maybe-incorrect"], cwd=project)
     assert code == 0, out.stderr
-    models = (project / "blog" / "models.py").read_text()
+    models = (project / "blog" / "models.py").read_text(encoding="utf-8")
     assert "indexes = [models.Index(fields=['title', 'featured'])]" in models
-    settings = (project / "settings.py").read_text()
+    settings = (project / "settings.py").read_text(encoding="utf-8")
     assert "USE_L10N" not in settings and "CSRF_COOKIE_MASKED" not in settings
     assert "PASSWORD_RESET_TIMEOUT = 3 * 60 * 60 * 24" in settings
     assert (
@@ -296,7 +303,7 @@ def test_pyproject_rules(tmp_path: Path) -> None:
     text = _at(project)
     assert "pyproject-django-python-floor" in text  # 5.0 needs Python 3.10
     assert run(["--fix", "--allow-maybe-incorrect"], cwd=project)[0] == 0
-    assert 'requires-python = ">=3.10"' in (project / "pyproject.toml").read_text()
+    assert 'requires-python = ">=3.10"' in (project / "pyproject.toml").read_text(encoding="utf-8")
 
     capped = make_project(tmp_path / "capped", python=">=3.13", deps=("Django>=4.2,<5",))
     assert "pyproject-django-python-ceiling" in _at(capped)  # Django 4.2 stops at Python 3.12
@@ -310,9 +317,9 @@ def test_text_rules_scan_requirements_and_scripts(tmp_path: Path) -> None:
     project = make_project(tmp_path / "sample")
     (project / "scripts").mkdir()
     (project / "scripts" / "deploy.sh").write_text(
-        "#!/bin/sh\ndjango-admin.py collectstatic --noinput\n"
+        "#!/bin/sh\ndjango-admin.py collectstatic --noinput\n", encoding="utf-8"
     )
-    (project / "requirements.txt").write_text("Django>=4.2\npytz\ncx_Oracle\n")
+    (project / "requirements.txt").write_text("Django>=4.2\npytz\ncx_Oracle\n", encoding="utf-8")
     text = _at(project)
     assert "scripts/deploy.sh:2:1: django-admin-py" in text
     assert "requirements.txt:2:1: django-pytz-requirement" in text
@@ -326,7 +333,7 @@ def test_pyproject_toml_stays_valid_after_fix(tmp_path: Path) -> None:
     project = make_project(tmp_path / "sample", python=">=3.8", deps=("Django>=6.0",))
     assert "pyproject-django-python-floor" in _at(project)
     assert run(["--fix", "--allow-maybe-incorrect"], cwd=project)[0] == 0
-    text = (project / "pyproject.toml").read_text()
+    text = (project / "pyproject.toml").read_text(encoding="utf-8")
     tomllib.loads(text)
     assert 'requires-python = ">=3.12"' in text
 
