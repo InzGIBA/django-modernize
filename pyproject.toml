@@ -1,7 +1,7 @@
 [project]
 name = "django-modernize"
 version = "0.1.0"
-description = "Modernize Django projects with version-accurate idioms across Django 3.2 – 6.1 (async ORM, STORAGES, lifespan-time removals, settings, templates): open knowledge catalog, AI-agent skill, and fast read-only AST/template scanner with transactional --fix."
+description = "Modernize Django projects with version-accurate idioms across Django 3.2 – 6.1 (removed settings, imports and template tags; async ORM, STORAGES, CSP, tasks): open knowledge catalog, AI-agent skill, and fast read-only AST/template scanner with transactional --fix."
 readme = "README.md"
 license = { file = "LICENSE-MIT" }
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]

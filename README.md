@@ -4,7 +4,7 @@
 
 `django-modernize` knows — release by release — what Django removed, renamed, deprecated, or added, and tells you **only** what applies to *your* project: every rule is gated on the `Django>=` range you actually declare (and your Python floor), so a project on `Django>=4.2` is never told that `save()` is keyword-only (6.0) while a project on `Django>=6.1` sees everything up to `MAILERS`.
 
-It is the Django sibling of [`python-modernize`](https://github.com/inzgiba/python-modernize) (whose engine it reuses) and [`fastapi-modernize`](https://github.com/inzgiba/fastapi-modernize), and follows the architecture of [`cargo-modernize`](https://github.com/inzgiba/cargo-modernize): a curated **Open Knowledge Catalog**, a **progressive-disclosure agent skill**, and a **fast, read-only scanner** that never touches your working tree unless you opt into `--fix`. Django is the first flavor with a dedicated **template track**: `{% ifequal %}` and friends are detected and rewritten inside `.html` files with the same transactional guarantees as Python fixes.
+It is the Django sibling of [`python-modernize`](https://github.com/inzgiba/python-modernize) (whose engine it reuses) and [`fastapi-modernize`](https://github.com/inzgiba/fastapi-modernize), and follows the architecture of [`cargo-modernize`](https://github.com/Dankosik/cargo-modernize): a curated **Open Knowledge Catalog**, a **progressive-disclosure agent skill**, and a **fast, read-only scanner** that never touches your working tree unless you opt into `--fix`. Django is the first flavor with a dedicated **template track**: `{% ifequal %}` and friends are detected and rewritten inside `.html` files with the same transactional guarantees as Python fixes.
 
 ```
 format 1
